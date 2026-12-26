@@ -1,0 +1,8 @@
+# Runtime: Python 3.11–3.13
+numpy>=1.26,<3.0
+pandas>=2.2,<4.0
+matplotlib>=3.8,<4.0
+reportlab>=4.0,<5.0
+
+# Visão computacional com módulo ArUco (opencv-contrib-python, não opencv-python)
+opencv-contrib-python>=4.10,<5.0

@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# Packaging / build
+build/
+dist/
+*.egg-info/
+.eggs/
+.wheels/
+
+# IDEs and editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Test / coverage / type checking
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.mypy_cache/
+.ruff_cache/
+tests
+examples
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Generated reports and temporary outputs
+Resultado.pdf
+*.pdf
+reacoes.txt
+desloc.txt
+*.log
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+#Bando de dados
+dados_estrutura.db
+
+#Relatorio
+Resultado.pdf
