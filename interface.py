@@ -47,7 +47,7 @@ class FrameStructure(
         self.root  =  root
 
         self.modelo = ModeloEstrutural()
-        self.editor = EstadoEditor()
+        self.editor = EstadoEditor(self.root)
         self.analise = SessaoAnalise()
 
         self.configure_root()
@@ -124,7 +124,7 @@ class FrameStructure(
         # tool_button("Diagramas de esforços", lambda: self.diagramas("M"))
 
         section_title("Visualização")
-        tool_button("Ajustar Grid", self.ajuste_grid)
+        # tool_button("Ajustar Grid", self.ajuste_grid)
         tool_button("Escala dos diagramas", self.popup_escala_diagramas)
 
         # LABEL DAS COORDENADAS
@@ -135,6 +135,12 @@ class FrameStructure(
         #CKECKBUTTON DO GRID
         self.check_grid = Checkbutton(self.barra_inferior, text = 'Grid', onvalue = True, offvalue = False,variable = self.editor.grid_ativado, bg="#E3EAF1", anchor='w', command = self.grid, fg=self.ui["text"], font=("Segoe UI", 9), cursor = 'hand2')
         self.check_grid.place(relx = .7, rely = .5, anchor='w')
+        
+        #CKECKBUTTON DO SNAP
+        self.check_snap = Checkbutton(self.barra_inferior, text = 'Snap', onvalue = True, offvalue = False,variable = self.editor.snap_ativado, bg = "#E3EAF1", anchor='w', command = self.snap, fg=self.ui["text"], font=("Segoe UI", 9), cursor = 'hand2', state='disabled')
+        self.check_snap.place(relx = .75, rely = .5, anchor='w')
+
+        self.ajuste_grid()
 
         # Atalhos de teclado preservados
         self.root.bind('<b>', self.retorno_desenho)
@@ -146,7 +152,7 @@ class FrameStructure(
         self.root.bind('<Key>', self.cancelar_acao)
         # self.root.bind_all('<Control-z>', lambda e: self.desfazer_estado())
         self.root.bind_all('<Control-y>', lambda e: self.voltar_estrutura)
-
+#--------------------------------------------------------------------------------------------------------------------------------------------------
     def gerarResultado(self):
         if self.analise.resultado_atual(self.modelo) is None:
             messagebox.showinfo('Gerar resultado','Sem dados de análise.')

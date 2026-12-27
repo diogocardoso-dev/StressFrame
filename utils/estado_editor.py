@@ -1,5 +1,8 @@
+from tkinter import BooleanVar
+
 class EstadoEditor:
-    def __init__(self):
+    def __init__(self, root):
+        self.root = root
         #Criação do elemento
         self.ponto_inicial  =  None
         self.posi  =  None
@@ -17,8 +20,8 @@ class EstadoEditor:
         
         self.nos = {}
         self.pos  =  None
-        self.grid_ativado  =  False
-        self.snap_ativado  =  False
+        self.grid_ativado  =  BooleanVar(self.root, value=False)
+        self.snap_ativado  =  BooleanVar(self.root, value=False)
         self.elemento_ativado  =  False
         self.tipo_apoio  =  None
         self.pontos_medios  =  {}

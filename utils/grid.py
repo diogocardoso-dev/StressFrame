@@ -2,6 +2,7 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 import matplotlib.pyplot as plt
 from tkinter import Toplevel, Label, Entry, Button, CENTER, StringVar
 from matplotlib.ticker import MultipleLocator
+from utils.settings import *
 
 class Grid:
     def __init__(self):
@@ -108,6 +109,10 @@ class Grid:
         # Mostrar a grade secundária
         self.ax.grid(self.editor.grid_ativado, which = 'minor', color = "#C0C0C0", linestyle = 'dotted', linewidth =  1)
 
+        self.check_snap['state'] = 'normal'
+        self.entry_ajuste_x['state'] = 'normal'
+        self.entry_ajuste_y['state'] = 'normal'
+
         self.canvas.draw_idle()
 
 
@@ -125,7 +130,9 @@ class Grid:
         if self.editor.snap_ativado:
             self.desativar_snap()
 
-        # self.bt_grid_ajuste['state'] = 'disabled'
+        self.check_snap['state'] = 'disabled'
+        self.entry_ajuste_x['state'] = 'disabled'
+        self.entry_ajuste_y['state'] = 'disabled'
 
         self.canvas.draw_idle()
 
@@ -139,54 +146,50 @@ class Grid:
 
     def ajuste_grid(self):
 
-        if self.editor.janela_ajuste_grid is None or not self.editor.janela_ajuste_grid.winfo_exists():
+        vcdm = self.root.register(apenas_numeros)
+        
+        self.lb_ajuste_x = Label(self.barra_inferior, text = 'X:', bg = '#E3EAF1')
+        self.lb_ajuste_x.place(relx = .8, rely = .5, anchor='center')
 
-            self.editor.janela_ajuste_grid = Toplevel(self.root)
-            self.editor.janela_ajuste_grid.title('Ajuste grid')
-            self.editor.janela_ajuste_grid.geometry('200x200')
-            self.editor.janela_ajuste_grid.resizable(False,False)
-            self.editor.janela_ajuste_grid.grab_set()
-            self.editor.janela_ajuste_grid.focus_set()
+        variable_x = StringVar(self.barra_inferior, value = f'{self.editor.localizador_mult_x}')
+        
+        self.entry_ajuste_x = Entry(self.barra_inferior,
+                                    textvariable = variable_x,
+                                    width=5,
+                                    validate='key',
+                                    validatecommand=(vcdm,'%P'),
+                                    state='disabled')
+        self.entry_ajuste_x.place(relx = .82, rely = .5, anchor='center')
+        
+        self.lb_ajuste_y = Label(self.barra_inferior, text = 'Y:', bg = '#E3EAF1')
+        self.lb_ajuste_y.place(relx = .85, rely = .5, anchor='center')
 
-            self.lb_ajuste_x = Label(self.editor.janela_ajuste_grid, text = 'X:')
-            self.lb_ajuste_x.place(relx = .15, rely = .1)
-            
-            # variable_x = StringVar(self.root, self.editor.localizador_mult_x)
-            self.entry_ajuste_x = Entry(self.editor.janela_ajuste_grid,
-                                          #show=f'{self.editor.localizador_mult_x}m'
-                                          #textvariable =  f'{self.editor.localizador_mult_x}m'
-                                          )
-            self.entry_ajuste_x.place(relx = .25, rely = .1, relwidth = .5)
-
-            self.lb_ajuste_y = Label(self.editor.janela_ajuste_grid, text = 'Y:')
-            self.lb_ajuste_y.place(relx = .15, rely = .4)
-            
-            self.entry_ajuste_y = Entry(self.editor.janela_ajuste_grid, 
-                                        #   textvariable = f'{self.editor.localizador_mult_y}m'
+        variable_y = StringVar(self.barra_inferior, value = f'{self.editor.localizador_mult_y}')
+        
+        self.entry_ajuste_y = Entry(self.barra_inferior, 
+                                        textvariable = variable_y,
+                                        width=5,
+                                        validate='key',
+                                        validatecommand=(vcdm,'%P'),
+                                        state='disabled'
                                         )
-            self.entry_ajuste_y.place(relx = .25, rely = .4, relwidth = .5)
+        self.entry_ajuste_y.place(relx = .87, rely = .5, anchor='center')
 
-            def get_ajustes():
-                self.editor.localizador_mult_x = float(self.entry_ajuste_x.get()) if self.entry_ajuste_x.get() != '' else self.editor.localizador_mult_x
+        def get_ajustes(event = None):
+            self.editor.localizador_mult_x = float(self.entry_ajuste_x.get().replace(',','.')) if self.entry_ajuste_x.get().strip() else self.editor.localizador_mult_x
                 
-                self.editor.localizador_mult_y = float(self.entry_ajuste_y.get()) if self.entry_ajuste_y.get() != '' else self.editor.localizador_mult_y
+            self.editor.localizador_mult_y = float(self.entry_ajuste_y.get().replace(',','.')) if self.entry_ajuste_y.get().strip() else self.editor.localizador_mult_y
 
-                self.set_major_locator_x = self.ax.xaxis.set_major_locator(MultipleLocator(self.editor.localizador_mult_x))
+            self.set_major_locator_x = self.ax.xaxis.set_major_locator(MultipleLocator(self.editor.localizador_mult_x))
                 
-                self.set_major_locator_y = self.ax.yaxis.set_major_locator(MultipleLocator(self.editor.localizador_mult_y))
+            self.set_major_locator_y = self.ax.yaxis.set_major_locator(MultipleLocator(self.editor.localizador_mult_y))
 
-                if self.editor.janela_ajuste_grid !=  None:
-                    self.editor.janela_ajuste_grid.destroy()
+            self.canvas.draw_idle()
 
-            self.bt_ok = Button(self.editor.janela_ajuste_grid, text = 'Ok', command =  get_ajustes, anchor =  CENTER)
-            self.bt_ok.place(relx  = .5, rely  = .65)
+        self.entry_ajuste_x.bind('<KeyRelease>',get_ajustes)
+        self.entry_ajuste_y.bind('<KeyRelease>',get_ajustes)
+
         
-        else:
-            
-            self.editor.janela_ajuste_grid.grab_set()
-            self.editor.janela_ajuste_grid.focus_set()
-        
-        self.canvas.draw()
 
     def zoom(self, event):
         try:
