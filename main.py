@@ -1,7 +1,7 @@
 """Ponto de entrada da aplicação StructureFrame."""
 import os
 from tkinter import Tk
-from interface import FrameStructure
+from interface import StressFrame
 
 if __name__ == "__main__":
     root = Tk()
@@ -20,6 +20,6 @@ if __name__ == "__main__":
             root.iconbitmap(icon)
         except Exception:
             pass
-    app = FrameStructure(root)
+    app = StressFrame(root)
     root.protocol("WM_DELETE_WINDOW", app.fechar_com_seguranca)
     root.mainloop()

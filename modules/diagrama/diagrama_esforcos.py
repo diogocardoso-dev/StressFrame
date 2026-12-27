@@ -12,7 +12,7 @@ class DiagramaEsforcos:
     def __init__(self, editor, canvas):
         self.editor = editor
         self.canvas = canvas
-        self.fatores_padrao = {"N": .1, "V": .1, "M": .1}
+        self.fatores_padrao = {"N": .05, "V": .05, "M": .05}
         self._ultimo_contexto = None  # (modelo, resultado, tipo_diagrama, ax)
         self._ultimo_opcoes = {"preencher": True, "alpha_fill": 0.25, "anotar": True, "precisao": 2}
         self.tipo = {}
@@ -304,8 +304,8 @@ class PainelEscalaEsforcos(ttk.LabelFrame):
         diagrama: DiagramaEsforcos,
         canvas,
         debounce_ms: int = 40,
-        escala_min: float = 0.0001,
-        escala_max: float = 5,
+        escala_min: float = 0.00001,
+        escala_max: float = 2,
     ):
         super().__init__(parent, text="Escala dos Diagramas", padding=3)
         self.diagrama = diagrama
@@ -318,7 +318,7 @@ class PainelEscalaEsforcos(ttk.LabelFrame):
         self.anotar_var = tk.BooleanVar(value=True)
 
         self.vars_escala = {
-            tipo: tk.DoubleVar(value=diagrama.fatores_padrao.get(tipo, .1))
+            tipo: tk.DoubleVar(value=diagrama.fatores_padrao.get(tipo, .05))
             for tipo in ("N", "V", "M")
         }
         self._labels_valor = {}

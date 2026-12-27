@@ -508,7 +508,9 @@ def desenhar_mohr(ax, sx, sy, txy, theta):
     
     ax.set_aspect("equal", adjustable = 'datalim')
     ax.autoscale_view()
-    ax.axis("off")  # Substitui os set_xticks/yticks e os 4 spines.set_visible(False)
+    #Desabilitar números nos eixos
+    ax.xaxis.set_ticklabels([])
+    ax.yaxis.set_ticklabels([])
     
 
 # ==========================================================
@@ -576,7 +578,7 @@ def desenhar_elemento(ax, sx, sy, txy, theta):
                 arrowprops=dict(
                     arrowstyle='->',
                     color='black',
-                    lw=1.5
+                    lw=2
                 )
             )
 
@@ -601,7 +603,7 @@ def desenhar_elemento(ax, sx, sy, txy, theta):
                 arrowprops=dict(
                     arrowstyle='->',
                     color='darkgreen',
-                    lw=1.5
+                    lw=2
                 )
             )
 
@@ -619,7 +621,7 @@ def desenhar_elemento(ax, sx, sy, txy, theta):
         "",
         xy=(1.9, 0),
         xytext=(0, 0),
-        arrowprops=dict(arrowstyle='->', color='#000000')
+        arrowprops=dict(arrowstyle='->', color='#000000', lw=.5)
     )
 
     ax.text(1.95, 0, "x", fontsize=10)
@@ -628,7 +630,7 @@ def desenhar_elemento(ax, sx, sy, txy, theta):
         "",
         xy=(0, 1.9),
         xytext=(0, 0),
-        arrowprops=dict(arrowstyle='->', color='#000000')
+        arrowprops=dict(arrowstyle='->', color='#000000',lw=.5)
     )
 
     ax.text(0, 1.95, "y", fontsize=10)
@@ -638,7 +640,7 @@ def desenhar_elemento(ax, sx, sy, txy, theta):
         "",
         xy=ex * 2.2,
         xytext=centro,
-        arrowprops=dict(arrowstyle='->', color='red')
+        arrowprops=dict(arrowstyle='->', color='red', lw=.5)
     )
 
     ax.text(*(ex * 2.3), "x'", color='red')
@@ -647,12 +649,15 @@ def desenhar_elemento(ax, sx, sy, txy, theta):
         "",
         xy=ey * 2.2,
         xytext=centro,
-        arrowprops=dict(arrowstyle='->', color='blue')
+        arrowprops=dict(arrowstyle='->', color='blue', lw=.5)
     )
 
     ax.text(*(ey * 2.3), "y'", color='blue')
 
-    ax.set_title(f"Elemento Rotacionado ({theta:.1f}°)")
-    ax.set_xlim(-3, 3)
-    ax.set_ylim(-3, 3)
+    ax.set_title(f"Elemento Rotacionado ({theta:.2f}°)")
+    ax.set_xlim(-2, 2)
+    ax.set_ylim(-2, 2)
     ax.set_aspect('equal')
+    #Desabilitar números nos eixos
+    ax.xaxis.set_ticklabels([])
+    ax.yaxis.set_ticklabels([])

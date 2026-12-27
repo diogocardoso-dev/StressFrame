@@ -157,7 +157,7 @@ class SecaoAnalise:
                 desenhar_elemento(axs[1], sxp, syp, txyp, valor_theta)
                 r_ = self.calcular_tensoes(id_barra, x, y, valor_theta)
                 info_ = (
-                        f"{id_barra} | x={x:.3f} m | y={y:.3f} m | θ={theta:.2f}°\n"
+                        f"{id_barra} | x={x} m | y={y} m | θ={theta}°\n"
                         f"N = {r_['N']:.3f} kN | V = {r_['V']:.3f} kN | M = {r_['M']:.3f} kN·m\n"
                         f"Tensões solicitantes: σx = {r_['sx']:.3f} MPa | σy = {r_['sy']:.3f} MPa | τxy = {r_['txy']:.3f} MPa\n"
                         f"Tensões principais: σ1 = {r_['s1']:.3f} MPa | σ2 = {r_['s2']:.3f} MPa\n"
@@ -171,7 +171,8 @@ class SecaoAnalise:
 
             def ao_mudar_valor(event=None):
                 try:
-                    valor = thetavar.get()
+                    valor = round(thetavar.get(),2)
+                    thetavar.set(valor)
                     # theta_texto.config(text=f'θ = {valor:.1f}°')
                     atualizar_grafico(valor)
                 except tk.TclError:
@@ -186,7 +187,7 @@ class SecaoAnalise:
             slider_theta = ttk.Scale(
                 janela_resultado, 
                 from_=0, 
-                to=90, 
+                to=180, 
                 variable=thetavar, 
                 command=ao_mudar_valor,
             )
@@ -198,7 +199,6 @@ class SecaoAnalise:
 
 
     def popup_secao(self, id_barra, x_secao):
-        print(id_barra)
         dimensoes = self.modelo.prop_secao.dict_secao[id_barra]
         secao_obj = self.modelo.prop_secao.secao_elem.get(id_barra)
         resultado = self.analise.resultado_atual(self.modelo) 
@@ -256,8 +256,9 @@ class SecaoAnalise:
 
         def ao_mudar_x(event=None):
             try:
-                valor_x = xvar.get()
-                xtexto.config(text = f'x = {valor_x:.2f} m')
+                valor_x = round(xvar.get(),2)
+                xvar.set(valor_x)
+                xtexto.config(text = f'x = {valor_x} m')
                 forcas_internas = esforcos_internos(self.modelo, resultado,id_barra, valor_x)
                 N, V, M = forcas_internas['N'][0], forcas_internas['V'][0], forcas_internas['M'][0]
                 texto_dado_elem.config(text=f'Elemento {id_barra} | Comprimento L = {self.modelo.elem.Lelem[id_barra]:.2f} m | N = {N:.2f} kN | V = {V:.2f} kN | M = {M:.2f} kNm')
@@ -318,20 +319,23 @@ class SecaoAnalise:
         thetavar = tk.DoubleVar(janela, value=30)
         theta_texto = ttk.Label(janela, text='θ = 30.0°')
         theta_texto.pack()
-        ttk.Scale(janela, from_=0, to=90, variable=thetavar,
-                command=lambda _: theta_texto.config(text=f'θ = {thetavar.get():.1f}°')).pack(fill='x', padx=40)
         grau = ttk.Entry(janela, textvariable = thetavar)
         grau.pack(pady=1)
-        def atualizar_theta(event):
+        def atualizar_theta(event=None):
             try:
                 # Tenta ler o DoubleVar diretamente (já retorna float)
-                valor = thetavar.get()
+                valor = round(thetavar.get(),2)
+                thetavar.set(valor)
                 if float(valor) < 0 or float(valor) > 90:
                     messagebox.showinfo('Aviso','Informe o valor de 0 - 90°.')
-                theta_texto.config(text=f'θ = {valor:.1f}°')
+                theta_texto.config(text=f'θ = {valor}°')
             except tk.TclError:
                 # Entra aqui se o campo estiver vazio ("") ou com texto inválido
                 theta_texto.config(text='θ = 0.0°')
+
+        slide_grau = ttk.Scale(janela, from_=0, to=90, variable=thetavar,
+                        command=atualizar_theta)
+        slide_grau.pack(fill='x', padx=40)
 
         grau.bind('<KeyRelease>', atualizar_theta)
 

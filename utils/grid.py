@@ -14,9 +14,9 @@ class Grid:
         # Configurando o canvas do Matplotlib no CustomTkinter
         self.canvas = FigureCanvasTkAgg(self.fig, master = self.root)
         # Reserva espaço para a barra superior, painel de ferramentas e status.
-        self.canvas.get_tk_widget().place(relx=.155, rely=.01, relwidth=.84, relheight=.95)
+        self.canvas.get_tk_widget().place(relx=.155, rely=.01, relwidth=.85, relheight=.95)
 
-        self.fig.subplots_adjust(left = .035, right = .99, bottom = .035, top = .97)
+        self.fig.subplots_adjust(left = .01, right = .99, bottom = .01, top = .99)
         self.config_grid()
 
     def config_grid(self):

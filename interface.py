@@ -26,7 +26,7 @@ from utils.print import Print_Resultado
 from utils.menubar import Menubar
 from modules.diagrama.diagrama_esforcos import DiagramaEsforcos, PainelEscalaEsforcos
 
-class FrameStructure(
+class StressFrame(
                      RecursosUI,
                      Grid,
                      CriarElem,
