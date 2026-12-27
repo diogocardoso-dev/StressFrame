@@ -1,12 +1,10 @@
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 import matplotlib.pyplot as plt
-from tkinter import Toplevel, Label, Entry, Button, CENTER, StringVar
+from tkinter import Toplevel, Label, Entry, Button, CENTER, StringVar, messagebox
 from matplotlib.ticker import MultipleLocator
 from utils.settings import *
 
 class Grid:
-    def __init__(self):
-        pass
 
 #-------------------------JANELA GRÁFICA USANDO MATLIBPLOT----------------------------------#
     def janela_grafica(self):
@@ -19,6 +17,9 @@ class Grid:
         self.canvas.get_tk_widget().place(relx=.155, rely=.01, relwidth=.84, relheight=.95)
 
         self.fig.subplots_adjust(left = .035, right = .99, bottom = .035, top = .97)
+        self.config_grid()
+
+    def config_grid(self):
         self.ax.set_xlim(self.editor.limExIn, self.editor.limExFi)
         self.ax.set_ylim(self.editor.limEyIn, self.editor.limEyFi)
 
@@ -40,7 +41,7 @@ class Grid:
         self.ax.tick_params(which = 'major', length = 0)
 
         self.estilo_cursor('crosshair')
-    
+
 
     def estilo_cursor(self, estilo):
         '''
@@ -82,66 +83,36 @@ class Grid:
         return snapped_x, snapped_y
 
 
-    def ativar_snap(self):
-        # self.menu.entryconfig('Snap: OFF', label = 'Snap: ON')
-        self.editor.snap_ativado  =  not self.editor.snap_ativado
-
-
-    def desativar_snap(self):
-        # self.menu.entryconfig('Snap: ON', label = 'Snap: OFF')
-        self.editor.snap_ativado  =  not self.editor.snap_ativado
-
-
-    def snap(self):
-        if not self.editor.snap_ativado:
-            self.ativar_snap()
+    def atualizar_snap(self):
+        if self.editor.snap_ativado.get():
+            self.check_snap.select()
         else:
-            self.desativar_snap()
+            self.check_snap.deselect()
 
 
-    def ativar_grid(self):
-        
-        self.editor.grid_ativado  =  not self.editor.grid_ativado
-        
-        # Mostrar a grade principal
-        self.ax.grid(self.editor.grid_ativado, which = 'major', color = '#C0C0C0', linestyle = 'dotted', linewidth =  1)
-        
-        # Mostrar a grade secundária
-        self.ax.grid(self.editor.grid_ativado, which = 'minor', color = "#C0C0C0", linestyle = 'dotted', linewidth =  1)
+    def atualizar_grid(self):
+        ativado = bool(self.editor.grid_ativado.get())
 
-        self.check_snap['state'] = 'normal'
-        self.entry_ajuste_x['state'] = 'normal'
-        self.entry_ajuste_y['state'] = 'normal'
+        if ativado:
+            # Mostrar grade principal e secundária
+            self.ax.grid(True, which='major', color='#C0C0C0', linestyle='dotted', linewidth=1)
+            self.ax.grid(True, which='minor', color='#C0C0C0', linestyle='dotted', linewidth=1)
 
-        self.canvas.draw_idle()
-
-
-    def desativar_grid(self):
-
-        self.editor.grid_ativado  =  not self.editor.grid_ativado
-
-        # Mostrar a grade principal
-        self.ax.grid(self.editor.grid_ativado, which = 'major')
-
-        #Desabilitar grid secundário
-        self.ax.grid(self.editor.grid_ativado, which = 'minor')
-    
-        #Desabilitar snap e ajuste grid
-        if self.editor.snap_ativado:
-            self.desativar_snap()
-
-        self.check_snap['state'] = 'disabled'
-        self.entry_ajuste_x['state'] = 'disabled'
-        self.entry_ajuste_y['state'] = 'disabled'
-
-        self.canvas.draw_idle()
-
-
-    def grid(self):
-        if not self.editor.grid_ativado:
-            self.ativar_grid()
+            self.check_snap['state'] = 'normal'
+            self.entry_ajuste_x['state'] = 'normal'
+            self.entry_ajuste_y['state'] = 'normal'
         else:
-            self.desativar_grid()
+            # Desabilitar grade principal e secundária
+            self.ax.grid(False, which='major')
+            self.ax.grid(False, which='minor')
+
+            # Desabilitar snap e ajuste do grid
+            self.editor.snap_ativado.set(False)
+            self.check_snap['state'] = 'disabled'
+            self.entry_ajuste_x['state'] = 'disabled'
+            self.entry_ajuste_y['state'] = 'disabled'
+
+        self.canvas.draw_idle()       
 
 
     def ajuste_grid(self):
@@ -177,18 +148,18 @@ class Grid:
 
         def get_ajustes(event = None):
             self.editor.localizador_mult_x = float(self.entry_ajuste_x.get().replace(',','.')) if self.entry_ajuste_x.get().strip() else self.editor.localizador_mult_x
-                
+
             self.editor.localizador_mult_y = float(self.entry_ajuste_y.get().replace(',','.')) if self.entry_ajuste_y.get().strip() else self.editor.localizador_mult_y
-
-            self.set_major_locator_x = self.ax.xaxis.set_major_locator(MultipleLocator(self.editor.localizador_mult_x))
-                
-            self.set_major_locator_y = self.ax.yaxis.set_major_locator(MultipleLocator(self.editor.localizador_mult_y))
-
+            try:
+                self.set_major_locator_x = self.ax.xaxis.set_major_locator(MultipleLocator(self.editor.localizador_mult_x))  
+                self.set_major_locator_y = self.ax.yaxis.set_major_locator(MultipleLocator(self.editor.localizador_mult_y))    
+            except:
+                return
+            
             self.canvas.draw_idle()
 
         self.entry_ajuste_x.bind('<KeyRelease>',get_ajustes)
         self.entry_ajuste_y.bind('<KeyRelease>',get_ajustes)
-
         
 
     def zoom(self, event):

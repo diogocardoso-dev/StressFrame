@@ -144,7 +144,7 @@ class Prop_Secao:
         
             def confirmar():
                 self.editor.confirmacao = not self.editor.confirmacao
-                self.fig.canvas.mpl_disconnect(self.id)
+                # self.fig.canvas.mpl_disconnect(self.id)
 
                 try:
                     self.desativar_selecao_elemento()

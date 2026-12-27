@@ -113,7 +113,7 @@ class Carga_Linear(GerenciadorCarregamento):
         def cancelar():
             self.editor.confirmacao = not self.editor.confirmacao
             self.editor.barra_prop = None
-            self.fig.canvas.mpl_disconnect(self.id)
+            # self.fig.canvas.mpl_disconnect(self.id)
                           
             try:
                 for id in self.modelo.carga_distribuida.carregamento.keys():
@@ -135,7 +135,7 @@ class Carga_Linear(GerenciadorCarregamento):
         def confirmar():
             self.editor.confirmacao = True
             self.editor.barra_prop = None
-            self.fig.canvas.mpl_disconnect(self.id)
+            # self.fig.canvas.mpl_disconnect(self.id)
 
             try:
                 self.desativar_selecao_elemento()

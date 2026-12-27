@@ -1,9 +1,6 @@
 
 class CriarElem:
 
-    def __init__(self):
-        pass
-
     def elementos_ligados(self, no):
         elementos_ligados = []
         for i, elem in self.modelo.elem.elem.items():
@@ -21,7 +18,7 @@ class CriarElem:
             if event.xdata is None or event.ydata is None:
                 return
             x, y  =  event.xdata, event.ydata
-            if self.editor.snap_ativado:
+            if self.editor.snap_ativado.get():
                 x, y  =  self.snap_to_grid(x, y)
             if self.editor.ponto_inicial is None:
                 self.editor.ponto_inicial  =  [x, y]
@@ -73,7 +70,7 @@ class CriarElem:
             if self.editor.linha_temporaria:
                 self.editor.linha_temporaria.remove()
 
-            if self.editor.snap_ativado:
+            if self.editor.snap_ativado.get():
                 x2, y2  =  self.snap_to_grid(event.xdata, event.ydata)
             
             else:

@@ -20,17 +20,22 @@ class SecaoAnalise:
             self.fig.canvas.mpl_disconnect(self.elem_secao)
     
     def get_elemento(self, event):
-        elemento  =  event.artist
+        elemento = event.artist
+        
+        # Pega apenas os objetos Line2D das barras (índices 8, 9 e 10)
+        barras = list(self.editor.elemento_esforco.values())
 
-        if elemento in list(self.editor.artista_esforco.values())[0]:
-            id  =  list(self.editor.artista_esforco.values())[0].index(elemento) + 1
-            if id not in self.editor.id_elemento:
-                self.editor.id_elemento.append(id)
-                elemento.set_color("blue") #marca o elemento
+        if elemento in barras:
+            id_barra = barras.index(elemento) + 1
+            if id_barra not in self.editor.id_elemento:
+                self.editor.id_elemento.append(id_barra)
+                elemento.set_color("blue")  # marca o elemento
+                event.canvas.draw_idle()    # atualiza a cor na tela imediatamente
+
         
     def desativar_get_elemento(self):
         for id_elem in self.editor.id_elemento:
-            self.editor.artista_esforco[id_elem][0].set_color('red')
+            self.editor.elemento_esforco[id_elem].set_color('red')
         self.editor.id_elemento.clear()
         self.canvas.draw_idle()
     
@@ -192,8 +197,8 @@ class SecaoAnalise:
             grau.bind('<KeyRelease>', ao_mudar_valor)
 
 
-
     def popup_secao(self, id_barra, x_secao):
+        print(id_barra)
         dimensoes = self.modelo.prop_secao.dict_secao[id_barra]
         secao_obj = self.modelo.prop_secao.secao_elem.get(id_barra)
         resultado = self.analise.resultado_atual(self.modelo) 

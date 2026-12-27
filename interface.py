@@ -5,7 +5,7 @@ from model.estrutura import ModeloEstrutural
 from utils.estado_editor import EstadoEditor
 from utils.recursos_ui import RecursosUI
 import os
-from tkinter import Button, CENTER, Label, Frame, Entry, Toplevel, Checkbutton
+from tkinter import Button, CENTER, Label, Frame, Entry, Toplevel, Checkbutton, BooleanVar
 from tkinter import messagebox
 from matplotlib.lines import Line2D
 # from PIL import Image,ImageTk
@@ -24,7 +24,7 @@ from utils.back_next import BackNext
 from utils.secao import SecaoAnalise
 from utils.print import Print_Resultado
 from utils.menubar import Menubar
-from modules.diagrama.diagrama_esforcos import DiagramaEsforcos
+from modules.diagrama.diagrama_esforcos import DiagramaEsforcos, PainelEscalaEsforcos
 
 class FrameStructure(
                      RecursosUI,
@@ -39,7 +39,6 @@ class FrameStructure(
                      BackNext,
                      SecaoAnalise,
                      Menubar,
-                     DiagramaEsforcos
                      ):
     def __init__(self, root):
         super().__init__()
@@ -56,6 +55,9 @@ class FrameStructure(
         self.widget()
         self.mpl_connect_events()
         self.estilo_cursor('crosshair')
+
+        self.diagrama = DiagramaEsforcos(self.editor, self.canvas)
+        self.painel_escala = PainelEscalaEsforcos(self.sidebar,self.diagrama,self.canvas)
 
     def configure_root(self):
         
@@ -123,21 +125,19 @@ class FrameStructure(
         self.bt_analise_tensoes = tool_button("Análise de tensões", self.selecionar_ponto, state = False)
         # tool_button("Diagramas de esforços", lambda: self.diagramas("M"))
 
-        section_title("Visualização")
-        # tool_button("Ajustar Grid", self.ajuste_grid)
-        tool_button("Escala dos diagramas", self.popup_escala_diagramas)
 
         # LABEL DAS COORDENADAS
         self.lb_coordenadas = Label(self.barra_inferior, text = f"Coordenadas: ( -- , -- )",
                                     bg="#E3EAF1", fg=self.ui["text"], font=("Segoe UI", 9), anchor='w', width=100)
         self.lb_coordenadas.place(relx = .001, rely = .5, anchor='w')
 
+
         #CKECKBUTTON DO GRID
-        self.check_grid = Checkbutton(self.barra_inferior, text = 'Grid', onvalue = True, offvalue = False,variable = self.editor.grid_ativado, bg="#E3EAF1", anchor='w', command = self.grid, fg=self.ui["text"], font=("Segoe UI", 9), cursor = 'hand2')
+        self.check_grid = Checkbutton(self.barra_inferior, text = 'Grid', variable = self.editor.grid_ativado, bg="#E3EAF1", anchor='w', command = self.atualizar_grid, fg=self.ui["text"], font=("Segoe UI", 9), cursor = 'hand2')
         self.check_grid.place(relx = .7, rely = .5, anchor='w')
         
         #CKECKBUTTON DO SNAP
-        self.check_snap = Checkbutton(self.barra_inferior, text = 'Snap', onvalue = True, offvalue = False,variable = self.editor.snap_ativado, bg = "#E3EAF1", anchor='w', command = self.snap, fg=self.ui["text"], font=("Segoe UI", 9), cursor = 'hand2', state='disabled')
+        self.check_snap = Checkbutton(self.barra_inferior, text = 'Snap', variable = self.editor.snap_ativado, bg = "#E3EAF1", anchor='w', command = self.atualizar_snap, fg=self.ui["text"], font=("Segoe UI", 9), cursor = 'hand2', state='disabled')
         self.check_snap.place(relx = .75, rely = .5, anchor='w')
 
         self.ajuste_grid()
@@ -272,21 +272,16 @@ class FrameStructure(
 
     def retorno_grid(self, event):
         if event.keysym  ==  'g' or event.keysym  ==  'G':
-            if not self.editor.grid_ativado:
-                self.check_grid.select()
-                self.ativar_grid()
-            else:
-                self.check_grid.deselect()
-                self.desativar_grid()
+            novo_estado = not bool(self.editor.grid_ativado.get())
+            self.editor.grid_ativado.set(novo_estado)
+            self.atualizar_grid()
 
     def retorno_snap(self, event):
         if event.keysym  ==  's' or event.keysym  ==  'S':
-            if self.editor.grid_ativado and not self.editor.snap_ativado:
-                self.ativar_snap()
-            elif self.editor.snap_ativado:
-                self.desativar_snap()
+            if self.editor.grid_ativado.get() and not self.editor.snap_ativado.get():
+                self.check_snap.select()
             else:
-                pass
+                self.check_snap.deselect()
     
 
     def ativar_desenho(self):
@@ -393,13 +388,14 @@ class FrameStructure(
 
     def selecionar_elementos(self, event):
         elemento  =  event.artist
-        if elemento in self.editor.elementos.values() or elemento in self.editor.artistas_esforcos.values():
+        if elemento in self.editor.elementos.values():
             id  =  list(self.editor.elementos.values()).index(elemento) + 1
             if id not in self.editor.id_elemento:
                 self.editor.id_elemento.append(id)
                 elemento.set_color("blue") #marca o elemento
     
     def desativar_selecao_elemento(self):
+        self.id = self.fig.canvas.mpl_disconnect(self.id)
         for id_elem in self.editor.id_elemento:
             self.editor.elementos[id_elem].set_color('red')
 
@@ -409,7 +405,6 @@ class FrameStructure(
     def cancelar_selecao_nos(self, event):
         if event.button  ==  3:
             self.fig.canvas.mpl_disconnect(self.editor.id_n)
-
 
     def resetar_selecao_elemento(self):
         if self.editor.id_elemento:
@@ -423,18 +418,18 @@ class FrameStructure(
     def resetar_elem(self):
         if self.editor.elemento_ativado:
             self.desativar_desenho()
-        if self.editor.grid_ativado:
-            self.desativar_grid()
-        if self.editor.snap_ativado:
-            self.desativar_snap()
+        if bool(self.editor.grid_ativado.get()):
+            self.atualizar_grid()
+        if bool(self.editor.snap_ativado.get()):
+            self.atualizar_snap()
 
         self.modelo = ModeloEstrutural()
-        self.editor = EstadoEditor()
+        self.editor = EstadoEditor(self.root)
         self.analise = SessaoAnalise()
         self.menu.entryconfig('Diagramas', state='disabled')
         self.menu.entryconfig('Análise', state='disabled')
         self.resetar_grafico()
-        self.canvas.draw()
+        self.canvas.draw_idle()
 
     def run(self):
         if not self.modelo.no.CoordNo:
@@ -450,21 +445,6 @@ class FrameStructure(
         self.menu.entryconfig('Diagramas', state='active')
         
 
-    def ajustar_escala(self, event):
-        # Os fatores são editáveis no diálogo "Escala > Definir fatores".
-        if event in ("N", "V", "M"):
-            self.popup_escala_diagramas()
-            return
-        try:
-            fator = float(str(event).replace(',', '.'))
-            if not np.isfinite(fator) or fator <= 0:
-                raise ValueError
-        except (TypeError, ValueError):
-            messagebox.showerror("Escala", "Informe um fator numérico, finito e positivo.")
-            return
-        self.editor.sfacN=self.editor.sfacV=self.editor.sfacM=fator
-        self.canvas.draw_idle()
-
     def diagramas(self,event):
 
         resultado = self.analise.resultado_atual(self.modelo)
@@ -473,26 +453,31 @@ class FrameStructure(
             messagebox.showerror("Erro", "Nenhum resultado foi gerado. Execute o cálculo de esforços internos primeiro.")
             return
 
+        x_lim = self.ax.get_xlim()
+        y_lim = self.ax.get_ylim()
         self.ax.clear()
+
+        self.ax.set_xlim(x_lim)
+        self.ax.set_ylim(y_lim)
 
         #Desabilitar números nos eixos
         self.ax.xaxis.set_ticklabels([])
         self.ax.yaxis.set_ticklabels([])
-        
-        self.estilo_cursor('crosshair')
 
+        
         # self.editor.diagrama_atual = event
 
+        self.painel_escala.pack()
+        
         if event == 'N':
-            self.esforcos_internos(self.modelo, resultado, event, self.ax)
+            self.diagrama.esforcos_internos(self.modelo, resultado, event, self.ax)
         elif event == 'V':
-            self.esforcos_internos(self.modelo, resultado, event, self.ax)
+            self.diagrama.esforcos_internos(self.modelo, resultado, event, self.ax)
         elif event == 'M':
             self.menu.entryconfig('Análise', state='normal')
             self.bt_analise_tensoes['state'] = 'normal'
-            self.esforcos_internos(self.modelo, resultado, event, self.ax)
+            self.diagrama.esforcos_internos(self.modelo, resultado, event, self.ax)
 
-        self.canvas.draw_idle()
         
     def get_ponto_apoio(self, event):
 

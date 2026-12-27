@@ -113,7 +113,7 @@ class Prop_Elemento:
         def cancelar():
             self.editor.confirmacao = not self.editor.confirmacao
             try:
-                self.fig.canvas.mpl_disconnect(self.id)
+                # self.fig.canvas.mpl_disconnect(self.id)
                 self.desativar_selecao_elemento()
             except Exception:
                 pass
@@ -122,7 +122,7 @@ class Prop_Elemento:
         def confirmar():
             self.editor.confirmacao = not self.editor.confirmacao
             try:
-                self.fig.canvas.mpl_disconnect(self.id)
+                # self.fig.canvas.mpl_disconnect(self.id)
                 self.desativar_selecao_elemento()
             except Exception:
                 pass
